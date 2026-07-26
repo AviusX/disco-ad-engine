@@ -19,7 +19,7 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <div
-      className={cn("flex items-start justify-between gap-4", className)}
+      className={cn("mb-5 flex items-start justify-between gap-4", className)}
       {...props}
     >
       <div className="min-w-0 space-y-1">

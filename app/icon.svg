@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="8" fill="#08090b"/>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" stroke="#ffffff" stroke-opacity="0.12"/>
+  <!-- Allocation bars: instrument-panel mark -->
+  <rect x="7" y="18" width="4" height="7" rx="1" fill="#7c9eff" fill-opacity="0.45"/>
+  <rect x="14" y="12" width="4" height="13" rx="1" fill="#7c9eff" fill-opacity="0.7"/>
+  <rect x="21" y="7" width="4" height="18" rx="1" fill="#7c9eff"/>
+</svg>
