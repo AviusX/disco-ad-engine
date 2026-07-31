@@ -164,3 +164,14 @@ export type ClarificationAnswer = {
   question: string;
   answer: string;
 };
+
+/**
+ * Result of the triage phase, before any retrieval or planning begins.
+ * `out_of_scope` is distinct from `clarify`: a thin brief is still an ad
+ * brief and just needs more information, while an out-of-scope prompt isn't
+ * one at all and should never reach the planner.
+ */
+export type ClarifyOutcome =
+  | { status: "ready" }
+  | { status: "clarify"; questions: ClarificationQuestion[] }
+  | { status: "out_of_scope"; message: string };

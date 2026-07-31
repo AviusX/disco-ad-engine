@@ -10,12 +10,13 @@ export async function POST(request: Request) {
   }
 
   try {
-    const questions = await runClarify(parsed.data.brief);
-    return Response.json({ questions });
+    const outcome = await runClarify(parsed.data.brief);
+    return Response.json(outcome);
   } catch (error) {
     console.error("clarify failed", error);
-    // Triage is an optimisation, not a gate. If it fails, the user should still
-    // be able to plan, so we report "nothing to ask" rather than an error.
-    return Response.json({ questions: null });
+    // Triage is an optimisation and a scope gate, not a hard dependency. If it
+    // fails outright, let the user through to planning rather than blocking
+    // them on an infra error unrelated to their brief.
+    return Response.json({ status: "ready" });
   }
 }

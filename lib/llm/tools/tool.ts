@@ -20,6 +20,8 @@ export type RunArtifacts = {
   plan: CampaignPlan | null;
   planRequest: PlanRequest | null;
   clarifications: ClarificationQuestion[] | null;
+  /** Set when triage decides the prompt isn't an ad brief at all. */
+  outOfScope: { message: string } | null;
 };
 
 export function createArtifacts(): RunArtifacts {
@@ -29,6 +31,7 @@ export function createArtifacts(): RunArtifacts {
     plan: null,
     planRequest: null,
     clarifications: null,
+    outOfScope: null,
   };
 }
 

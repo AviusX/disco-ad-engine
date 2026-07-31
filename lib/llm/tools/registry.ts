@@ -1,5 +1,6 @@
 import type { AnyTool } from "./tool";
 import { getClarifications } from "./get-clarifications";
+import { flagOutOfScope } from "./flag-out-of-scope";
 import { searchPublishers } from "./search-publishers";
 import { searchPersonas } from "./search-personas";
 import { buildCampaignPlan } from "./build-campaign-plan";
@@ -9,10 +10,17 @@ import { buildCampaignPlan } from "./build-campaign-plan";
  * file and one entry here; the runner never changes. A future
  * `render_creative_visual` tool slots in exactly this way.
  */
-const ALL: AnyTool[] = [getClarifications, searchPublishers, searchPersonas, buildCampaignPlan];
+const ALL: AnyTool[] = [
+  getClarifications,
+  flagOutOfScope,
+  searchPublishers,
+  searchPersonas,
+  buildCampaignPlan,
+];
 
 export type ToolName =
   | "get_clarifications"
+  | "flag_out_of_scope"
   | "search_publishers"
   | "search_personas"
   | "build_campaign_plan";
@@ -26,7 +34,7 @@ export function toolsFor(names: ToolName[]): AnyTool[] {
   });
 }
 
-export const CLARIFY_TOOLS: ToolName[] = ["get_clarifications"];
+export const CLARIFY_TOOLS: ToolName[] = ["get_clarifications", "flag_out_of_scope"];
 export const PLANNING_TOOLS: ToolName[] = [
   "search_publishers",
   "search_personas",

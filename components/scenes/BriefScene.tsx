@@ -16,12 +16,21 @@ const TYPE_DELAY_MAX_MS = 14;
 type BriefSceneProps = {
   onSubmit: (brief: string) => void;
   isSubmitting: boolean;
+  /** Repopulates the field, e.g. when bouncing back after an out-of-scope rejection. */
+  initialValue?: string;
+  /** Shown inline when the previous submission was rejected as out of scope. */
+  errorMessage?: string | null;
 };
 
-export function BriefScene({ onSubmit, isSubmitting }: BriefSceneProps) {
+export function BriefScene({ onSubmit, isSubmitting, initialValue, errorMessage }: BriefSceneProps) {
   const motionSafe = useMotionSafe();
-  const [brief, setBrief] = useState("");
+  const [brief, setBrief] = useState(initialValue ?? "");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // The banner reports a judgement about the text as it stood at submission
+  // time; once the advertiser starts changing it that judgement is stale, so
+  // editing dismisses it locally rather than waiting on a resubmit.
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const showBanner = Boolean(errorMessage) && !bannerDismissed;
 
   // Once the user has typed a single real keystroke, the pristine "empty
   // canvas" moment is over — later chip clicks swap the text in instantly
@@ -60,6 +69,7 @@ export function BriefScene({ onSubmit, isSubmitting }: BriefSceneProps) {
 
   function typeExample(text: string) {
     stopTyping();
+    setBannerDismissed(true);
     textareaRef.current?.focus();
 
     if (!motionSafe || hasUserTypedRef.current) {
@@ -86,6 +96,7 @@ export function BriefScene({ onSubmit, isSubmitting }: BriefSceneProps) {
 
   function handleChange(event: ChangeEvent<HTMLTextAreaElement>) {
     hasUserTypedRef.current = true;
+    setBannerDismissed(true);
     stopTyping();
     setBrief(event.target.value);
   }
@@ -124,6 +135,25 @@ export function BriefScene({ onSubmit, isSubmitting }: BriefSceneProps) {
             who to target, and what the ads should say.
           </p>
         </m.div>
+
+        {showBanner ? (
+          <m.div
+            variants={fadeUp}
+            role="alert"
+            className="flex w-full items-start gap-2.5 rounded-lg border border-danger/40 bg-danger/10 p-3.5 text-left"
+          >
+            <svg
+              aria-hidden
+              viewBox="0 0 16 16"
+              className="mt-0.5 h-4 w-4 shrink-0 fill-none stroke-danger stroke-[1.6]"
+            >
+              <path d="M8 1.6 15 14.4H1L8 1.6Z" strokeLinejoin="round" />
+              <path d="M8 6.2v3.6" strokeLinecap="round" />
+              <circle cx="8" cy="11.8" r="0.65" fill="currentColor" stroke="none" />
+            </svg>
+            <p className="text-sm leading-relaxed text-ink">{errorMessage}</p>
+          </m.div>
+        ) : null}
 
         <m.div variants={fadeUp} className="w-full space-y-3">
           <label htmlFor="brief-input" className="sr-only">

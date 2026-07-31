@@ -6,6 +6,7 @@ import type {
   CampaignResult,
   ClarificationAnswer,
   ClarificationQuestion,
+  ClarifyOutcome,
 } from "@/lib/domain/campaign";
 import { readEventStream, type RunEvent } from "@/lib/llm/events";
 import { BriefScene } from "@/components/scenes/BriefScene";
@@ -26,12 +27,14 @@ export function CampaignFlow() {
   const [events, setEvents] = useState<RunEvent[]>([]);
   const [result, setResult] = useState<CampaignResult | null>(null);
   const [failure, setFailure] = useState("");
+  const [scopeError, setScopeError] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
   useEffect(() => () => abortRef.current?.abort(), []);
 
   async function submitBrief(text: string) {
     setBrief(text);
+    setScopeError(null);
     setStage("triaging");
 
     const controller = new AbortController();
@@ -44,9 +47,14 @@ export function CampaignFlow() {
         body: JSON.stringify({ brief: text }),
         signal: controller.signal,
       });
-      const data: { questions: ClarificationQuestion[] | null } = await response.json();
+      const data: ClarifyOutcome = await response.json();
 
-      if (data.questions?.length) {
+      if (data.status === "out_of_scope") {
+        setScopeError(data.message);
+        setStage("brief");
+        return;
+      }
+      if (data.status === "clarify") {
         setQuestions(data.questions);
         setStage("questions");
         return;
@@ -103,6 +111,8 @@ export function CampaignFlow() {
   function restart() {
     abortRef.current?.abort();
     setStage("brief");
+    setBrief("");
+    setScopeError(null);
     setQuestions([]);
     setEvents([]);
     setResult(null);
@@ -122,7 +132,14 @@ export function CampaignFlow() {
           // reserve its width or the widest rows slide underneath it.
           className={stage === "result" ? "lg:pr-80" : undefined}
         >
-          {stage === "brief" && <BriefScene onSubmit={submitBrief} isSubmitting={false} />}
+          {stage === "brief" && (
+            <BriefScene
+              onSubmit={submitBrief}
+              isSubmitting={false}
+              initialValue={brief}
+              errorMessage={scopeError}
+            />
+          )}
 
           {stage === "triaging" && <ThinkingScene events={READING} brief={brief} />}
 
